@@ -128,6 +128,14 @@ impl ResponseError for Problem {
     }
 
     fn error_response(&self) -> HttpResponse {
+        if self.0.status >= 500 {
+            tracing::error!(
+                status = self.0.status,
+                code = %self.0.code,
+                detail = self.0.detail.as_deref().unwrap_or(""),
+                "server-side problem"
+            );
+        }
         HttpResponse::build(self.status_code())
             .content_type(CONTENT_TYPE)
             .json(self.body())
